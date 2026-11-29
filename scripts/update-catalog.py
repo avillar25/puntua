@@ -6,6 +6,7 @@
 - Series: si siguen en emisión, temporadas y capítulos, y próximos capítulos (TVmaze).
 - Juegos: nota de Metacritic si la web responde (si no, se deja la que había).
 - catalog/imdb-ratings.json: nota de IMDb de todo título con 1.000 votos o más, para rellenar fichas nuevas.
+- catalog/eps/<tt>.json: nota de IMDb de cada capítulo de tus series y las de Descubrir.
 
 Lo ejecuta .github/workflows/update-catalog.yml. Si una fuente falla, se deja lo que había.
 """
@@ -195,10 +196,59 @@ def step_metacritic(meta, titles):
     log(f'Metacritic: {ok} notas leídas, {fail} sin respuesta')
 
 
+
+EPS_DIR = R / 'catalog' / 'eps'
+
+
+def step_episodes(meta, titles):
+    """Nota de IMDb de cada capítulo (catalog/eps/<tt>.json: {"1x01": 8.2, …}) de tus series y las de Descubrir."""
+    want = set()
+    for k, v in meta.get('series', {}).items():
+        if v.get('imdb'):
+            want.add(v['imdb'])
+    for k, v in titles.items():
+        if v.get('type') == 'series' and v.get('imdbId'):
+            want.add(v['imdbId'])
+    disc = R / 'catalog' / 'discover.json'
+    if disc.exists():
+        for o in json.loads(disc.read_text(encoding='utf-8')).get('items', []):
+            if o.get('type') == 'series' and str(o.get('id', '')).startswith('tt'):
+                want.add(o['id'])
+    log(f'Capítulos: buscando los de {len(want)} series…')
+    req = urllib.request.Request('https://datasets.imdbws.com/title.episode.tsv.gz', headers={'User-Agent': UA})
+    ep = {}
+    with urllib.request.urlopen(req, timeout=600) as r, gzip.open(r, 'rt', encoding='utf-8') as f:
+        next(f)
+        for line in f:
+            p = line.rstrip('\n').split('\t')
+            if p[1] in want and p[2].isdigit() and p[3].isdigit():
+                ep[p[0]] = (p[1], int(p[2]), int(p[3]))
+    log(f'Capítulos: {len(ep)} capítulos; leyendo sus notas…')
+    out = {}
+    req = urllib.request.Request('https://datasets.imdbws.com/title.ratings.tsv.gz', headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=600) as r, gzip.open(r, 'rt', encoding='utf-8') as f:
+        next(f)
+        for line in f:
+            tt = line[:line.index('\t')]
+            if tt in ep:
+                par, se, en = ep[tt]
+                avg = float(line.split('\t')[1])
+                out.setdefault(par, {})[f'{se}x{en:02d}'] = avg
+    EPS_DIR.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for par, m in out.items():
+        fp = EPS_DIR / f'{par}.json'
+        txt = json.dumps(dict(sorted(m.items(), key=lambda kv: tuple(int(x) for x in kv[0].split('x')))), separators=(',', ':'))
+        if not fp.exists() or fp.read_text() != txt:
+            fp.write_text(txt)
+            n += 1
+    log(f'Capítulos: notas de {len(out)} series ({n} archivos cambiados)')
+
+
 def main():
     meta = load_meta()
     titles = json.loads(TITLES.read_text(encoding='utf-8'))
-    for name, fn in (('IMDb', lambda: step_imdb(meta, titles)), ('TVmaze', lambda: step_tvmaze(meta)), ('Metacritic', lambda: step_metacritic(meta, titles))):
+    for name, fn in (('IMDb', lambda: step_imdb(meta, titles)), ('TVmaze', lambda: step_tvmaze(meta)), ('Metacritic', lambda: step_metacritic(meta, titles)), ('Capítulos', lambda: step_episodes(meta, titles))):
         try:
             fn()
         except Exception as e:

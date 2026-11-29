@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.6.0
+- Nota de IMDb de cada capítulo: al lado de «Nota del siguiente capítulo» y en la lista de capítulos. Se actualiza cada semana.
+
 ## v1.5.1
 - Lista de capítulos: al tocar la estrella ya no parpadea ni sube la ficha; las estrellas se abren donde estás.
 

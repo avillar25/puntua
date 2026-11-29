@@ -149,6 +149,7 @@ h3.yr small{font-weight:500;margin-left:4px}
 }
 
 /* Lista de capítulos */
+.epimdb{display:inline-block;font-size:12px;color:#1a1400;background:#f5c518;border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600;vertical-align:1px}
 .eplbtn{margin:8px 0}
 .epl{margin:10px 0;border:1px solid var(--line,#333);border-radius:12px;padding:10px}
 .eplh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -697,6 +698,16 @@ function nextUpHTML(limit){
 }
 
 /* Lista de capítulos por temporada: ver cuáles has visto y puntuar o cambiar la nota de cualquiera */
+
+/* Nota de IMDb de cada capítulo (eps/<tt>.json, se actualiza cada semana) */
+const EPIMDB={}, EPIMDB_LOADING=new Set();
+function epImdb(t,code){
+  const tt=t&&(t.imdb||t.imdbId); if(!tt||window.claude) return null;
+  if(EPIMDB[tt]) return EPIMDB[tt][code]??null;
+  if(!EPIMDB_LOADING.has(tt)){ EPIMDB_LOADING.add(tt);
+    fetch((window.PUNTUA_REMOTE||'')+'eps/'+tt+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{EPIMDB[tt]=m; if(S.openId) renderModal()}) }
+  return null;
+}
 function epListHTML(t){
   const seasons=Object.keys(t.seasonEps||{}).map(Number).filter(n=>n>0&&seasonLen(t,n)).sort((a,b)=>a-b);
   if(!seasons.length) return '';
@@ -708,7 +719,7 @@ function epListHTML(t){
   const rows=Array.from({length:seasonLen(t,cur)},(_,i)=>{
     const e=i+1, c=epCode(cur,e), v=m[c], seen=p&&(cur<p.s||(cur===p.s&&e<=p.e)), nm=names&&names[c];
     const picking=S.epPick===t.id+'|'+c;
-    return `<div class="eprow${seen?' epseen':''}"><span class="hn">${esc(c)}</span><span class="epn">${nm?esc(nm.n):''}${nm&&nm.d?` <span class="note">${esc(fmtDate(nm.d))}</span>`:''}</span>
+    return `<div class="eprow${seen?' epseen':''}"><span class="hn">${esc(c)}</span><span class="epn">${nm?esc(nm.n):''}${nm&&nm.d?` <span class="note">${esc(fmtDate(nm.d))}</span>`:''}${(()=>{const im=epImdb(t,c);return im!=null?` <span class="epimdb">IMDb ${fmt(im)}</span>`:''})()}</span>
       <span class="eps">${seen?'✓':''}</span>${S.canWrite?`<button class="eprate${v&&v.r?' has':''}" data-eppick="${esc(t.id)}|${esc(c)}">${v&&v.r?'★ '+fr(v.r):'☆'}</button>`:(v&&v.r?`<span class="star">★ ${fr(v.r)}</span>`:'')}</div>
       ${picking?`<div class="epfix"><div class="estars sm">${Array.from({length:10},(_,k)=>`<button data-epfix="${esc(t.id)}|${esc(c)}|${k+1}" aria-label="${k+1}">★<i>${k+1}</i></button>`).join('')}</div>${v&&v.r?`<button class="lnk" data-rmep2="${esc(t.id)}|${esc(c)}">Quitar nota</button>`:''}</div>`:''}`;
   }).join('');
@@ -723,7 +734,7 @@ function episodesHTML(t){
   return `<div class="section"><h3>Capítulos</h3><div class="hist">
     ${(()=>{const tot=epTotalOf(t), w=Math.min(epWatched(t),tot||Infinity); return tot?`<div class="epprog"><div class="epbar"><i style="width:${Math.round(w/tot*100)}%"></i></div><span>${w} de ${tot} capítulos · ${Math.round(w/tot*100)}%</span></div>`:''})()}
     <div class="histhead">${p?`Vas por el <b>${epCode(p.s,p.e)}</b>${p.d?' · '+esc(fmtDate(p.d)):''}`:'Aún no has marcado ningún capítulo'}${avg?` · tu media <b class="star">★ ${fmt(avg)}</b>`:''}${com.count?` · usuarios <b class="star">★ ${fmt(com.avg)}</b> <span class="note">(${com.count} votos)</span>`:''}</div>
-    ${S.canWrite?`<div class="epnext"><div class="epnext-h">Nota del siguiente capítulo, <b>${epCode(n.s,n.e)}</b> <span class="note">(lo marca como visto)</span>${nc.count?` <span class="note">· usuarios ★ ${fmt(nc.avg)} (${nc.count})</span>`:''}</div>${epStars(t.id,n.s,n.e,false)}
+    ${S.canWrite?`<div class="epnext"><div class="epnext-h">Nota del siguiente capítulo, <b>${epCode(n.s,n.e)}</b>${(()=>{const im=epImdb(t,epCode(n.s,n.e));return im!=null?` <span class="epimdb">IMDb ★ ${fmt(im)}</span>`:'';})()} <span class="note">(lo marca como visto)</span>${nc.count?` <span class="note">· usuarios ★ ${fmt(nc.avg)} (${nc.count})</span>`:''}</div>${epStars(t.id,n.s,n.e,false)}
       <div class="hadd"><button class="btn" data-epseen="${esc(t.id)}|${n.s}|${n.e}">Visto sin nota</button>${seasonLen(t,n.s)?'':`<button class="btn ghost" data-epseason="${esc(t.id)}|${n.s+1}">Saltar a temporada ${n.s+1}</button>`}</div></div>
       <div class="hadd epset"><span class="note">Cambiar por dónde voy:</span><label>T <input type="number" id="epS" min="1" max="200" value="${p?p.s:1}"></label><label>Cap <input type="number" id="epE" min="0" max="2000" value="${p?p.e:0}"></label><button class="btn" id="epSetBtn">Guardar</button></div>`:''}
     ${epListHTML(t)}
