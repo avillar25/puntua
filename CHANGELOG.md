@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.6.1
+- Descubrir: si buscas algo y no sale, botón «Buscar en internet y añadir». Abre la ficha con el título ya buscado (series en TVmaze, pelis y juegos en Wikidata) para añadirlo con un toque.
+
 ## v1.6.0
 - Nota de IMDb de cada capítulo: al lado de «Nota del siguiente capítulo» y en la lista de capítulos. Se actualiza cada semana.
 
