@@ -983,7 +983,7 @@ function viewHome(){
     ${(S.genre||S.minR||S.seenF||S.dec||S.sagaF)?'<button class="btn sm ghost" id="clrF">Quitar filtros</button>':''}
     <select id="sort">${[['rating','Mejor valorados'],['votes','Más votados'],['year','Más nuevos'],['recent','Añadidos recientemente'],['seen','Vistos por mí (recientes)'],['title','A–Z']].map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="note fcount">${list.length} ${list.length===1?'título':'títulos'}</div>
-    ${list.length?`<div class="grid">${shown.map(card).join('')}</div>${list.length>shown.length?`<button class="btn more" id="moreBtn">Ver más (${list.length-shown.length})</button>`:''}`:`<div class="empty"><b>Sin resultados</b>Prueba con otra búsqueda o quita filtros.</div>`}`;
+    ${list.length?`<div class="grid">${shown.map(card).join('')}</div>${list.length>shown.length?`<button class="btn more" id="moreBtn">Ver más (${list.length-shown.length})</button>`:''}`:`<div class="empty"><b>Sin resultados${S.q.trim()?` para «${esc(S.q.trim())}» en tu catálogo`:''}</b>${S.q.trim()?(S.type!=='all'||nF?'Quita filtros o el tipo, o búscalo fuera:':'Búscalo fuera para añadirlo:')+`<div class="dweb" style="justify-content:center;margin-top:10px"><button class="btn sm" data-view="disc">Buscar en Descubrir</button>${window.PuntuaLookup&&S.canWrite?'<button class="btn sm primary" id="dWeb">🔎 Buscar en internet y añadir</button>':''}</div>`:'Prueba con otra búsqueda o quita filtros.'}</div>`}`;
 }
 function rowItem(t,n,extra){
   const s=stats(t.id);
@@ -1810,7 +1810,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('cancel',e=>{ if(e.target.id==='imgIn') endPicking() },true);
 window.addEventListener('focus',()=>setTimeout(endPicking,1500));
 $('#imgPicker').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(f&&S.imgTarget) uploadImage(S.imgTarget,f)});
-$('#q').addEventListener('input',e=>{S.q=e.target.value; if(S.view==='mine')S.view='home'; if(S.view==='disc')S.dLimit=60; render()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value; if(S.view!=='home'&&S.view!=='disc')S.view='home'; if(S.view==='disc')S.dLimit=60; render()});
+// Intro: lleva a los resultados y cierra el teclado del móvil para que se vean
+$('#q').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); S.q=e.target.value; if(S.view!=='home'&&S.view!=='disc')S.view='home'; render(); e.target.blur(); const m=document.querySelector('main'); if(m) m.scrollIntoView({block:'start'}) });
 
 boot();
 </script>

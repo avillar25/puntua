@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.6.3
+- Buscador de arriba: funciona desde cualquier pestaña (te lleva a Explorar con los resultados) y el Intro cierra el teclado del móvil para que se vean.
+- Si no está en tu catálogo, botones para buscarlo en Descubrir o en internet y añadirlo.
+
 ## v1.6.2
 - Carátulas al añadir con «Buscar datos»: series desde TVmaze, pelis y juegos desde Wikipedia.
 - Las fichas que no tienen carátula la buscan solas al abrir la app (si no la encuentra, lo reintenta a la semana).
