@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.6.2
+- Carátulas al añadir con «Buscar datos»: series desde TVmaze, pelis y juegos desde Wikipedia.
+- Las fichas que no tienen carátula la buscan solas al abrir la app (si no la encuentra, lo reintenta a la semana).
+
 ## v1.6.1
 - Descubrir: si buscas algo y no sale, botón «Buscar en internet y añadir». Abre la ficha con el título ya buscado (series en TVmaze, pelis y juegos en Wikidata) para añadirlo con un toque.
 

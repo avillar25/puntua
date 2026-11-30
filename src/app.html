@@ -1526,10 +1526,24 @@ async function lookupPick(i){
   try{ const d=await window.PuntuaLookup.detail(c); const F=$('#titleForm'); const set=(n,v)=>{ const x=F.querySelector(`[name=${n}]`); if(x&&v!=null&&v!=='') x.value=v };
     set('title',d.title||c.label); set('year',d.year); set('creator',d.creator); set('runtime',d.runtime); set('seasons',d.seasons); set('platforms',d.platforms);
     if(d.genres&&d.genres.length) set('genres',d.genres.join(', '));
-    S.form.extra={imdbId:d.imdbId||undefined, extRating:d.extRating||undefined, extSrc:d.extSrc||undefined};
-    box.innerHTML=`<div class="lkmsg">✓ Ficha rellenada${d.extRating?` · nota IMDb ${d.extRating}`:''}. Revisa y pulsa «Añadir».</div>`;
+    S.form.extra={imdbId:d.imdbId||undefined, extRating:d.extRating||undefined, extSrc:d.extSrc||undefined, img:d.imgUrl?'ext':undefined, imgUrl:d.imgUrl||undefined};
+    box.innerHTML=`<div class="lkmsg">✓ Ficha rellenada${d.imgUrl?' con carátula':''}${d.extRating?` · nota IMDb ${d.extRating}`:''}. Revisa y pulsa «Añadir».</div>`;
   }catch(e){ box.innerHTML='<div class="lkmsg">No se pudieron traer los datos. Rellénalo a mano o prueba otro resultado.</div>' }
 }
+/* Carátulas que faltan: se buscan solas (TVmaze / Wikipedia) en las fichas sin imagen. Si no hay, se reintenta a la semana. */
+async function healCovers(){
+  if(healCovers.on||!S.canWrite||!window.PuntuaLookup||!window.PuntuaLookup.cover||!navigator.onLine) return; healCovers.on=true;
+  const miss=LS.get('coverMiss',{}), now=Date.now();
+  const todo=allTitles().filter(t=>!imgUrl(t)&&!(miss[t.id]>now-7*864e5)).slice(0,40);
+  for(const t of todo){
+    try{ const u=await window.PuntuaLookup.cover(t);
+      if(u&&!imgUrl(S.titles[t.id]||{})){ await saveTitle({...S.titles[t.id],img:'ext',imgUrl:u}) } else if(!u) miss[t.id]=now;
+    }catch(e){ miss[t.id]=now }
+    LS.set('coverMiss',miss); await new Promise(z=>setTimeout(z,600));
+  }
+  healCovers.on=false;
+}
+setTimeout(healCovers,6000); setInterval(healCovers,10*60e3);
 function openForm(existing){
   S.form={editing:!!existing,data:existing?{...existing}:{type:S.type==='all'?'movie':S.type}};
   modalKey=''; renderModal(); setTimeout(()=>$('#titleForm [name=title]')?.focus(),30);
@@ -1637,6 +1651,7 @@ document.addEventListener('submit',e=>{
   if(!f.editing&&f.extra){ for(const [k,v] of Object.entries(f.extra)) if(v!=null) t[k]=v }
   Object.keys(t).forEach(k=>t[k]==null&&delete t[k]);
   S.form=null; modalKey=''; saveTitle(t); S.openId=id; render();
+  if(!imgUrl(t)) setTimeout(healCovers,1500);
   toast(f.editing?'Ficha actualizada':'Título añadido');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.form){S.form=null}else S.openId=null;modalKey='';render()}});

@@ -1,6 +1,7 @@
 // Puntúa · rellenar la ficha al añadir un título.
 // Series: TVmaze. Pelis y juegos: Wikidata. Nota de IMDb: archivo imdb-ratings.json que genera
-// cada semana la tarea de GitHub (pelis y series con al menos 1.000 votos). No pone portadas.
+// cada semana la tarea de GitHub (pelis y series con al menos 1.000 votos).
+// Carátulas: TVmaze (series) y la imagen del artículo de Wikipedia (pelis y juegos).
 (function () {
   'use strict';
   const GEN = {
@@ -53,7 +54,7 @@
     const creator = (emb.crew || []).filter(c => /creator/i.test(c.type)).map(c => c.person && c.person.name).filter(Boolean).slice(0, 2).join(', ');
     const imdb = s.externals && s.externals.imdb;
     const genres = [...new Set((s.genres || []).map(g => GEN[g.toLowerCase()]).filter(Boolean))].slice(0, 4);
-    const out = { title: s.name, year: s.premiered ? +s.premiered.slice(0, 4) : null, creator, seasons, genres, imdbId: imdb || null };
+    const out = { title: s.name, year: s.premiered ? +s.premiered.slice(0, 4) : null, creator, seasons, genres, imdbId: imdb || null, imgUrl: s.image && (s.image.original || s.image.medium) || null };
     const r = await imdbRating(imdb); if (r) { out.extRating = r; out.extSrc = 'IMDb'; }
     return out;
   }
@@ -100,6 +101,7 @@
       title: (val('l') && !/^Q\d+$/.test(val('l')) ? val('l') : ''), year: val('d') ? +val('d').slice(0, 4) : null,
       creator: [...new Set(ws)].slice(0, 2).join(', '), genres: wdGenres((val('gs') || '').split('|').filter(Boolean)),
     };
+    out.imgUrl = await wikiImage(id).catch(() => null);
     if (!v) { if (val('dur')) out.runtime = Math.round(+val('dur')); out.imdbId = val('imdb') || null; const r = await imdbRating(out.imdbId); if (r) { out.extRating = r; out.extSrc = 'IMDb'; } }
     else {
       const plat = (val('ps') || '').split('|').filter(Boolean).map(p => p.replace(/^PlayStation /, 'PS').replace(/^(Microsoft )?Windows$/, 'PC').replace(/^Nintendo Switch.*/, 'Switch').replace(/^Xbox Series X y Series S$|^Xbox Series X\/S$/, 'Xbox Series'));
@@ -108,7 +110,44 @@
     return out;
   }
 
+  /* ---------- Carátulas ---------- */
+  // Pelis y juegos: la imagen principal de su artículo de Wikipedia (en la inglesa suele ser el cartel o la portada)
+  async function wikiImage(qid) {
+    const e = await getJSON('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks&sitefilter=eswiki|enwiki&ids=' + qid);
+    const sl = ((e.entities || {})[qid] || {}).sitelinks || {};
+    for (const [wiki, lang] of [['enwiki', 'en'], ['eswiki', 'es']]) {
+      if (!sl[wiki]) continue;
+      const j = await getJSON('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&redirects=1&titles=' + encodeURIComponent(sl[wiki].title));
+      const pg = Object.values((j.query || {}).pages || {})[0] || {};
+      if (pg.thumbnail && pg.thumbnail.source) return pg.thumbnail.source.split('?')[0];
+    }
+    return null;
+  }
+  async function qidFor(t) {
+    const tt = t.imdbId || t.imdb;
+    if (tt && t.type !== 'game') {
+      const q = `SELECT ?it WHERE { ?it wdt:P345 "${tt.replace(/[^a-z0-9]/gi, '')}" } LIMIT 1`;
+      const j = await getJSON(SPARQL + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+      const b = j.results.bindings[0]; if (b) return b.it.value.split('/').pop();
+    }
+    const r = await searchWD(t.title, t.type === 'game' ? 'game' : 'movie');
+    const y = +t.year || 0;
+    const hit = r.find(c => y && /^\d{4}/.test(c.sub) && Math.abs(+c.sub.slice(0, 4) - y) <= 1) || (!y && r[0]);
+    return hit ? hit.src.id : null;
+  }
+  async function cover(t) {
+    if (t.type === 'series') {
+      const tt = t.imdbId || t.imdb;
+      let sh = null;
+      if (tt) { const r = await fetch('https://api.tvmaze.com/lookup/shows?imdb=' + encodeURIComponent(tt)); if (r.ok) sh = await r.json(); }
+      if (!sh) { const r = await fetch('https://api.tvmaze.com/singlesearch/shows?q=' + encodeURIComponent(t.title)); if (r.ok) sh = await r.json(); }
+      return sh && sh.image && (sh.image.original || sh.image.medium) || null;
+    }
+    const q = await qidFor(t); return q ? wikiImage(q) : null;
+  }
+
   window.PuntuaLookup = {
+    cover,
     search: (type, q) => type === 'series' ? searchSeries(q) : searchWD(q, type === 'game' ? 'game' : 'movie'),
     detail: c => c.src.kind === 'tv' ? detailSeries(c.src.id) : detailWD(c.src.id, c.src.kind),
   };
