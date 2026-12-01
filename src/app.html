@@ -1111,12 +1111,12 @@ function viewDisc(){
   const L=discList(), lim=S.dLimit||60;
   const gens=[...new Set(S.disc.filter(d=>S.type==='all'||d.type===S.type).flatMap(d=>d.genres||[]))].sort((a,b)=>a.localeCompare(b,'es'));
   const decs=[...new Set(S.disc.map(d=>d.year&&Math.floor(d.year/10)*10).filter(Boolean))].sort((a,b)=>b-a);
-  return `<div class="bar">${typeChips()}</div>
+  return `${S.q.trim()?'':popRowHTML()}<div class="bar">${typeChips()}</div>
     <div class="bar dbar"><select id="dGenre"><option value="">Todos los géneros</option>${gens.map(g=>`<option ${S.dGenre===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
       <select id="dDec"><option value="">Todas las épocas</option>${decs.map(x=>`<option value="${x}" ${String(S.dDec)===String(x)?'selected':''}>Años ${String(x).slice(2)}</option>`).join('')}</select>
       <select id="dSort"><option value="pop" ${(S.dSort||'pop')==='pop'?'selected':''}>Lo más visto</option><option value="rating" ${S.dSort==='rating'?'selected':''}>Mejor nota</option><option value="year" ${S.dSort==='year'?'selected':''}>Más recientes</option><option value="hot" ${S.dSort==='hot'?'selected':''}>Popular ahora</option></select></div>
     ${S.q.trim()?'':forYouHTML()}
-    ${S.q.trim()?(window.PuntuaLookup&&S.canWrite?`<div class="dweb"><span>¿No sale lo que buscas?</span><button class="btn sm primary" id="dWeb">🔎 Buscar «${esc(S.q.trim())}» en internet y añadir</button></div>`:''):popRowHTML()}
+    ${S.q.trim()&&window.PuntuaLookup&&S.canWrite?`<div class="dweb"><span>¿No sale lo que buscas?</span><button class="btn sm primary" id="dWeb">🔎 Buscar «${esc(S.q.trim())}» en internet y añadir</button></div>`:''}
     <h2>Descubrir <small>${L.length} títulos que aún no tienes</small></h2>
     ${L.length?`<div class="grid">${L.slice(0,lim).map(discCard).join('')}</div>${L.length>lim?`<button class="btn" id="dMore" style="margin:0 auto 40px;display:block">Ver más (${L.length-lim})</button>`:''}`:'<div class="empty"><b>Nada con esos filtros</b>Prueba con otros.</div>'}`;
 }

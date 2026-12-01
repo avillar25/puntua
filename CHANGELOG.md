@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.1
+- Descubrir: la fila «Popular ahora» va arriba del todo.
+
 ## v1.7.0
 - Nueva pestaña Calendario: capítulos que salen de las series que sigues (esta semana, la que viene y por meses) y estrenos de las pelis y juegos que tienes en pendientes.
 - Avisos de estrenos: las pelis y juegos pendientes buscan solas su fecha de estreno (en España si la hay). Salen en Explorar la semana del estreno y, en la app del móvil, te llega una notificación ese día.
