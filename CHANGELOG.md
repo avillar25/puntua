@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.5
+- Calendario: dentro de cada día, en pequeño, el nombre de la serie y el capítulo (en verde) o el estreno (en morado), sin ocupar todo el recuadro.
+
 ## v1.7.4
 - Calendario: cada día muestra dentro la carátula de la serie o el estreno con el capítulo. Si hay varios, toca el día para verlos todos.
 
