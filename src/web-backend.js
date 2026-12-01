@@ -244,6 +244,14 @@
             body: eps.length > 1 ? `Hoy salen ${eps.length} capítulos nuevos (${code(eps[0])}–${code(eps[eps.length - 1])})` : `Hoy sale el capítulo ${code(eps[0])}` });
         }
       }
+      // Estrenos de pelis y juegos que tienes en pendientes (fecha exacta de Wikidata o de Descubrir)
+      let rel = {}; try { rel = JSON.parse(localStorage.getItem('puntua:relCache') || '{}') || {}; } catch (e) {}
+      for (const [id, t] of Object.entries(lastTitles)) {
+        if (!t || (t.type !== 'movie' && t.type !== 'game') || st[id] !== 'pendiente') continue;
+        const d = (rel[id] || {}).d; if (!d || d.length !== 10) continue;
+        const at = new Date(d + 'T10:00:00'); if (isNaN(at) || at.getTime() < now + 60000 || at.getTime() > now + 120 * 864e5) continue;
+        list.push({ id: hash(id + '@rel@' + d), title: t.title, at, body: t.type === 'game' ? 'Hoy sale este juego que tienes en pendientes' : 'Hoy se estrena esta peli que tienes en pendientes' });
+      }
       const pend = await LN.getPending();
       if (pend && pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
       list.sort((a, b) => a.at - b.at);
@@ -542,6 +550,7 @@
     sync: openPanel,
     about: showAbout,
     version: VER,
+    notifsSoon: () => scheduleNotifsSoon(),
     restore,
     episodes,
     get syncOn() { return syncOn(); },

@@ -1,0 +1,36 @@
+name: Duración de juegos (HowLongToBeat)
+# Cada semana: busca en HowLongToBeat la duración de los juegos del catálogo y de Descubrir.
+
+on:
+  schedule:
+    - cron: "41 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-catalog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install howlongtobeatpy
+      - name: HowLongToBeat
+        run: python3 scripts/hltb.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "Puntúa (actualización automática)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A catalog/
+          if git diff --cached --quiet; then echo "Sin cambios"; else git commit -m "Juegos: duración de HowLongToBeat" && git pull --rebase -X theirs origin main && git push; fi
+
+  web:
+    needs: update
+    uses: ./.github/workflows/pages.yml

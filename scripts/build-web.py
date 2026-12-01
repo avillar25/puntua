@@ -28,7 +28,7 @@ for f in ['meta.js', 'firebase-config.js', 'web-backend.js', 'lookup.js', 'manif
 titles = json.loads((R / 'catalog' / 'titles.json').read_text(encoding='utf-8'))
 imports = json.loads((R / 'catalog' / 'imports.json').read_text(encoding='utf-8'))
 if (R / 'catalog' / 'eps').exists(): shutil.copytree(R / 'catalog' / 'eps', www / 'eps')
-for extra in ('imdb-ratings.json', 'discover.json'):
+for extra in ('imdb-ratings.json', 'discover.json', 'hltb.json'):
     src_f = R / 'catalog' / extra
     if src_f.exists(): shutil.copy(src_f, www / extra)
 (www / 'catalog.json').write_text(json.dumps({'titles': titles, 'imports': imports}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

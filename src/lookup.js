@@ -146,8 +146,21 @@
     const q = await qidFor(t); return q ? wikiImage(q) : null;
   }
 
+  // Fecha de estreno (Wikidata P577). Prefiere la de España; si no, la primera con día exacto.
+  async function release(t) {
+    const q = await qidFor(t); if (!q) return null;
+    const query = `SELECT ?d ?p ?c WHERE { wd:${q} p:P577 ?st. ?st psv:P577 [ wikibase:timeValue ?d; wikibase:timePrecision ?p ]. OPTIONAL { ?st pq:P291 ?c. } }`;
+    const j = await getJSON(SPARQL + encodeURIComponent(query), { headers: { Accept: 'application/sparql-results+json' } });
+    const rows = j.results.bindings.map(b => ({ d: b.d.value.slice(0, 10), p: +b.p.value, c: b.c && b.c.value.split('/').pop() }));
+    if (!rows.length) return null;
+    const best = list => { const day = list.filter(r => r.p >= 11).sort((a, b) => a.d.localeCompare(b.d)); if (day.length) return { d: day[0].d, exact: 1 };
+      const m = list.filter(r => r.p === 10).sort((a, b) => a.d.localeCompare(b.d)); if (m.length) return { d: m[0].d.slice(0, 7) }; return null; };
+    const es = rows.filter(r => r.c === 'Q29');
+    return (es.length && best(es)) || best(rows.filter(r => !r.c || r.c === 'Q13780930')) || best(rows);
+  }
+
   window.PuntuaLookup = {
-    cover,
+    cover, release,
     search: (type, q) => type === 'series' ? searchSeries(q) : searchWD(q, type === 'game' ? 'game' : 'movie'),
     detail: c => c.src.kind === 'tv' ? detailSeries(c.src.id) : detailWD(c.src.id, c.src.kind),
   };

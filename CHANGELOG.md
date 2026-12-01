@@ -1,5 +1,14 @@
 # Cambios
 
+## v1.7.0
+- Nueva pestaña Calendario: capítulos que salen de las series que sigues (esta semana, la que viene y por meses) y estrenos de las pelis y juegos que tienes en pendientes.
+- Avisos de estrenos: las pelis y juegos pendientes buscan solas su fecha de estreno (en España si la hay). Salen en Explorar la semana del estreno y, en la app del móvil, te llega una notificación ese día.
+- Tu 2026 (en Estadísticas): resumen del año con horas, lo mejor que has puntuado, las series que más te engancharon, tu género y mes del año, rachas y si eres más exigente que IMDb.
+- Descubrir: filas «Para ti» (según tus notas y lo que ves) y «Porque te gustó…» (según tus últimas notas altas).
+- Series: botón para marcar una temporada entera como vista.
+- Mis listas: crea listas tuyas («para ver en pareja», «rejugar»…) desde la ficha y míralas en Mi lista.
+- Juegos: «Tu partida» con horas jugadas y % completado (al 100 % pasa a completado), y la duración de HowLongToBeat en los juegos que no la tienen.
+
 ## v1.6.3
 - Buscador de arriba: funciona desde cualquier pestaña (te lleva a Explorar con los resultados) y el Intro cierra el teclado del móvil para que se vean.
 - Si no está en tu catálogo, botones para buscarlo en Descubrir o en internet y añadirlo.
