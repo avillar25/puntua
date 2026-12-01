@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.3
+- Calendario en formato mensual: los días con capítulos salen en verde, los estrenos de tus pendientes en morado (y mitad y mitad si hay de los dos). Toca un día para ver qué sale y cambia de mes con las flechas.
+
 ## v1.7.2
 - «Popular ahora» mide lo que está subiendo esta semana frente a las 8 anteriores, no solo las visitas. Lo antiguo solo entra si pega un subidón, y de cada saga sale como mucho una entrega antigua.
 

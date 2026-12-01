@@ -375,6 +375,14 @@ nav.views .nic{display:none;position:relative}
 .wcard b{font-size:28px}.wcard span{font-size:12px;opacity:.75}
 .wfacts p{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--panel,#1b1a19);border:1px solid var(--line,#333)}
 .becau{color:var(--accent,#f5c518)}
+.calhead{display:flex;align-items:center;gap:10px;margin:6px 0}.calhead h2{margin:0;flex:0 0 auto;min-width:9em;text-align:center}
+.callegend{display:flex;gap:14px;font-size:12px;opacity:.8;margin-bottom:8px}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg.ep,.cday.ep{background:#1f7a4d}.lg.rel,.cday.rel{background:#b5309a}.cday.both{background:linear-gradient(135deg,#1f7a4d 50%,#b5309a 50%)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}.cdow{text-align:center;font-size:12px;opacity:.6;font-weight:700}
+.cday{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--line,#333);background:var(--panel,#1b1a19);color:inherit;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-start;padding:5px;font:inherit}
+.cday b{font-size:14px}.cday.ep,.cday.rel,.cday.both{color:#fff;border-color:transparent}.cday.past{opacity:.55}
+.cday.today{outline:2px solid var(--accent,#f5c518);outline-offset:1px}.cday.sel{box-shadow:0 0 0 3px #fff inset}
+.cday .cn{position:absolute;right:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.35);border-radius:8px;padding:0 5px}
 </style>
 </head>
 <body>
@@ -1257,7 +1265,7 @@ function relAlertsHTML(){
 }
 /* ---------- Calendario: capítulos de tus series y estrenos de tus pendientes ---------- */
 function calEvents(){
-  const ev=[], lo=-7, hi=120;
+  const ev=[], lo=-60, hi=400;
   for(const t of allTitles()){
     if(t.type==='series'){
       const st=S.lists.status[t.id], p=progOf(t.id);
@@ -1277,25 +1285,32 @@ function calEvents(){
 function viewCal(){
   if(!S.disc&&!window.claude) discLoad();
   const ev=calEvents().filter(e=>S.type==='all'||e.t.type===S.type);
-  let h=`<div class="bar">${typeChips()}</div><h2>Calendario <small>capítulos de tus series y estrenos de tus pendientes</small></h2>`;
-  if(!ev.length) return h+`<div class="empty"><b>Nada a la vista</b>Aquí salen los capítulos nuevos de las series que sigues y los estrenos de las pelis y juegos que tienes en pendientes.</div>`;
-  const now=new Date(today()+'T12:00:00'), dow=(now.getDay()+6)%7;
-  const grp=e=>{ if(e.month){ const [y,mm]=e.d.split('-'); return 'm'+y+mm }
-    const k=dayDiff(e.d); if(k<0) return 'a_past'; const w=Math.floor((k+dow)/7); if(w===0) return 'b_w0'; if(w===1) return 'c_w1';
-    return 'm'+e.d.slice(0,4)+e.d.slice(5,7) };
-  const label=g=>g==='a_past'?'Ya han salido (últimos 7 días)':g==='b_w0'?'Esta semana':g==='c_w1'?'La semana que viene':(()=>{const y=g.slice(1,5),mm=+g.slice(5,7);const n=new Date(+y,mm-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});return n[0].toUpperCase()+n.slice(1)})();
-  const G=new Map(); ev.forEach(e=>{const g=grp(e); if(!G.has(g)) G.set(g,[]); G.get(g).push(e)});
-  const order=[...G.keys()].sort((a,b)=>(a[0]==='m'?'z'+a:a).localeCompare(b[0]==='m'?'z'+b:b));
-  for(const g of order){
-    h+=`<h3 class="sth">${esc(label(g))} <small>${G.get(g).length}</small></h3><div class="calday">`;
-    let last='';
-    for(const e of G.get(g)){
-      const day=e.month?'Este mes':relDay(e.d);
-      if(day!==last){ h+=`<div class="cald">${esc(day)}</div>`; last=day }
-      h+=`<button class="alert ${e.ep?'soon':'rel'}" data-open="${esc(e.t.id)}"><span class="mini">${poster(e.t,{noBadge:true})}</span><span class="al-b"><span class="al-t">${esc(e.t.title)}</span><span class="al-s">${e.ep?`<span class="nu-code sm">${esc(e.what)}</span>`:`<b class="newtag">${esc(e.what)}</b> ${esc(TYPES[e.t.type].label)}`}</span></span></button>`;
-    }
-    h+='</div>';
+  const T=today(), cm=S.calM||T.slice(0,7), [Y,M]=cm.split('-').map(Number);
+  const first=new Date(Y,M-1,1), nDays=new Date(Y,M,0).getDate(), lead=(first.getDay()+6)%7;
+  const pad=n=>String(n).padStart(2,'0'), key=d=>`${Y}-${pad(M)}-${pad(d)}`;
+  const byDay={}; ev.forEach(e=>{ if(!e.month) (byDay[e.d]=byDay[e.d]||[]).push(e) });
+  const monthOnly=ev.filter(e=>e.month&&e.d.startsWith(cm));
+  const mName=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  const shift=k=>{const d=new Date(Y,M-1+k,1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+  let h=`<div class="bar">${typeChips()}</div>
+    <div class="calhead"><button class="btn sm ghost" data-calm="${shift(-1)}" aria-label="Mes anterior">‹</button><h2>${esc(mName[0].toUpperCase()+mName.slice(1))}</h2><button class="btn sm ghost" data-calm="${shift(1)}" aria-label="Mes siguiente">›</button>${cm!==T.slice(0,7)?`<button class="btn sm" data-calm="${T.slice(0,7)}">Hoy</button>`:''}</div>
+    <div class="callegend"><span><i class="lg ep"></i>Capítulos</span><span><i class="lg rel"></i>Estrenos de pendientes</span></div>
+    <div class="calgrid">${['L','M','X','J','V','S','D'].map(d=>`<div class="cdow">${d}</div>`).join('')}${'<div></div>'.repeat(lead)}`;
+  for(let d=1;d<=nDays;d++){
+    const k=key(d), L=byDay[k]||[], ep=L.some(e=>e.ep), rel=L.some(e=>!e.ep);
+    const cls=['cday',ep&&rel?'both':ep?'ep':rel?'rel':'',k===T?'today':'',k===S.calD?'sel':'',k<T?'past':''].filter(Boolean).join(' ');
+    h+=`<button class="${cls}" data-cald="${k}"><b>${d}</b>${L.length?`<span class="cn">${L.length}</span>`:''}</button>`;
   }
+  h+='</div>';
+  const item=e=>`<button class="alert ${e.ep?'soon':'rel'}" data-open="${esc(e.t.id)}"><span class="mini">${poster(e.t,{noBadge:true})}</span><span class="al-b"><span class="al-t">${esc(e.t.title)}</span><span class="al-s">${e.ep?`<span class="nu-code sm">${esc(e.what)}</span>`:`<b class="newtag">${esc(e.what)}</b> ${esc(TYPES[e.t.type].label)}`}</span></span></button>`;
+  const sel=S.calD&&S.calD.startsWith(cm)?S.calD:null;
+  if(sel){ const L=byDay[sel]||[]; h+=`<h3 class="sth">${esc(relDay(sel))}</h3>`+(L.length?`<div class="calday">${L.map(item).join('')}</div>`:'<div class="note">Nada este día.</div>') }
+  else {
+    const days=Object.keys(byDay).filter(k=>k.startsWith(cm)&&k>=(cm===T.slice(0,7)?T:'')).sort();
+    if(days.length) h+=`<h3 class="sth">${cm===T.slice(0,7)?'Lo que queda este mes':'Este mes'}</h3><div class="calday">${days.map(k=>`<div class="cald">${esc(relDay(k))}</div>${byDay[k].map(item).join('')}`).join('')}</div>`;
+    else if(!monthOnly.length) h+=`<div class="empty"><b>Nada a la vista este mes</b>Aquí salen los capítulos nuevos de las series que sigues y los estrenos de las pelis y juegos que tienes en pendientes.</div>`;
+  }
+  if(monthOnly.length) h+=`<h3 class="sth">Este mes, sin día exacto</h3><div class="calday">${monthOnly.map(item).join('')}</div>`;
   return h;
 }
 
@@ -1780,6 +1795,8 @@ document.addEventListener('click',e=>{
   if(el.id==='dupOpen'){S.view='dups';render();window.scrollTo(0,0);return}
   if(d.merge){mergeGroup(+d.merge);return}
   if(d.dupskip){S.dupSkip=[...(S.dupSkip||[]),d.dupskip];LS.set('dupSkip',S.dupSkip);render();return}
+  if(d.calm){S.calM=d.calm;S.calD=null;render();return}
+  if(d.cald){S.calD=S.calD===d.cald?null:d.cald;render();return}
   if(d.wyear){S.wrapYear=d.wyear;render();return}
   if(d.tagrm){const [id,n]=d.tagrm.split('|'); setTags(id,tagsOf(id).filter(x=>x!==n)); return}
   if(d.tagadd){const [id,n]=d.tagadd.split('|'); setTags(id,[...tagsOf(id),n]); toast('Añadido a «'+n+'»'); return}
