@@ -1094,7 +1094,7 @@ function popRowHTML(){
   if(!P.length) return '';
   P.sort((a,b)=>S.type==='all'?(a.pop-b.pop)||(b.hot-a.hot):(b.hot-a.hot));
   const fmtUp=d=>{const x=new Date(d+'T12:00:00');return 'Sale '+x.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'')};
-  return `<h2>🔥 Popular ahora <small>lo más visto esta semana</small></h2><div class="poprow">${P.slice(0,S.type==='all'?24:16).map((d,i)=>{
+  return `<h2>🔥 Popular ahora <small>lo que más está dando que hablar esta semana</small></h2><div class="poprow">${P.slice(0,S.type==='all'?24:16).map((d,i)=>{
     const own=ownedFor(d);
     const html=own?card(own):discCard(d);
     const tag=d.up&&d.up>today()?`<span class="popup">${esc(fmtUp(d.up))}</span>`:(own?'<span class="popup own">En tu lista</span>':'');

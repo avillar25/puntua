@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.2
+- «Popular ahora» mide lo que está subiendo esta semana frente a las 8 anteriores, no solo las visitas. Lo antiguo solo entra si pega un subidón, y de cada saga sale como mucho una entrega antigua.
+
 ## v1.7.1
 - Descubrir: la fila «Popular ahora» va arriba del todo.
 

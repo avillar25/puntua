@@ -250,8 +250,8 @@ def sparql(q):
     return json.loads(b)['results']['bindings'] if b else []
 
 
-def pageviews(article, days=7):
-    """Visitas de los últimos días a un artículo de la Wikipedia en inglés (dato público de Wikimedia)."""
+def pageviews(article, days=63):
+    """Visitas diarias de los últimos días a un artículo de la Wikipedia en inglés (dato público de Wikimedia)."""
     from datetime import date, timedelta
     end = date.today() - timedelta(days=1)
     start = end - timedelta(days=days - 1)
@@ -259,12 +259,28 @@ def pageviews(article, days=7):
            + urllib.parse.quote(article.replace(' ', '_'), safe='') + f'/daily/{start:%Y%m%d}/{end:%Y%m%d}')
     b = get(url, timeout=20, tries=2, headers=WIKI_UA)
     if not b:
-        return 0
-    return sum(x.get('views', 0) for x in json.loads(b).get('items', []))
+        return []
+    return [x.get('views', 0) for x in json.loads(b).get('items', [])]
+
+
+def trend(daily, year, this_year):
+    """Puntuación de «Popular ahora»: visitas de esta semana × cuánto han subido frente a las 8 semanas anteriores.
+    Así sale lo que está de moda ahora y no lo que siempre tiene muchas visitas (como los GTA antiguos)."""
+    if len(daily) < 14:
+        return 0, 0
+    week = sum(daily[-7:])
+    prev = daily[:-7]
+    base = sum(prev) / max(1, len(prev)) * 7
+    ratio = (week + 300) / (base + 300)
+    old = bool(year) and int(year) < this_year - 1
+    if old and ratio < 1.6:          # lo antiguo solo entra si de verdad ha pegado un subidón
+        return 0, week
+    boost = 1.0 if old else 1.8      # estrenos recientes y próximos cuentan más
+    return int(week * min(ratio, 6) * boost), week
 
 
 def add_popular(items, posters, misses):
-    """«Popular ahora»: lo que más visitas tiene esta semana en Wikipedia, incluidos estrenos recientes y próximos."""
+    """«Popular ahora»: lo que más está subiendo esta semana en Wikipedia (frente a las 8 anteriores), incluidos estrenos recientes y próximos."""
     from datetime import date, timedelta
     today = date.today()
     by_id = {o['id']: o for o in items}
@@ -311,17 +327,32 @@ def add_popular(items, posters, misses):
             art.setdefault(oid, b['a']['value'].split('/wiki/')[-1])
     log(f'Popular: {len(art)} artículos de Wikipedia; {len(cand)} estrenos nuevos')
     # 3) Visitas de esta semana (primero de los candidatos con más opciones)
-    hot = {}
+    hot, wk = {}, {}
     for oid, a in art.items():
-        hot[oid] = pageviews(urllib.parse.unquote(a))
+        o = by_id.get(oid) or {}
+        hot[oid], wk[oid] = trend(pageviews(urllib.parse.unquote(a)), o.get('year'), today.year)
         time.sleep(0.03)
     for o in by_id.values():
         o.pop('hot', None)
         o.pop('pop', None)
+        o.pop('wk', None)
         if hot.get(o['id']):
             o['hot'] = hot[o['id']]
+            o['wk'] = wk[o['id']]
+    def saga(o):  # «Grand Theft Auto V» y «Grand Theft Auto IV» cuentan como la misma saga
+        w = re.sub(r'[^a-z0-9 ]', ' ', o['title'].lower()).split()
+        return ' '.join(w[:2]) if len(w) >= 2 else ' '.join(w)
     for kind in ('movie', 'series', 'game'):
-        top = sorted([o for o in by_id.values() if o['type'] == kind and o.get('hot')], key=lambda o: -o['hot'])[:24]
+        ranked = sorted([o for o in by_id.values() if o['type'] == kind and o.get('hot')], key=lambda o: -o['hot'])
+        top, seen = [], {}
+        for o in ranked:
+            k = saga(o)
+            if seen.get(k, 0) >= 1 and o.get('year') and int(o['year']) < today.year - 1:
+                continue                       # de cada saga, solo una entrega antigua
+            seen[k] = seen.get(k, 0) + 1
+            top.append(o)
+            if len(top) == 24:
+                break
         for i, o in enumerate(top):
             o['pop'] = i + 1
     # Estrenos nuevos: solo se quedan los que entran en «Popular ahora»
