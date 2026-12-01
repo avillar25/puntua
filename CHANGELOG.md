@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.4
+- Calendario: cada día muestra dentro la carátula de la serie o el estreno con el capítulo. Si hay varios, toca el día para verlos todos.
+
 ## v1.7.3
 - Calendario en formato mensual: los días con capítulos salen en verde, los estrenos de tus pendientes en morado (y mitad y mitad si hay de los dos). Toca un día para ver qué sale y cambia de mes con las flechas.
 
