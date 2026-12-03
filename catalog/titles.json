@@ -865,6 +865,14 @@
 "title": "BoJack Horseman",
 "type": "series"
 },
+"boss-level-pv": {
+"createdAt": 1796297070173,
+"imdbId": "tt7638348",
+"source": "Prime Video",
+"title": "Boss Level",
+"type": "movie",
+"year": 2021
+},
 "breaking-bad": {
 "createdAt": 1763670007000,
 "creator": "Vince Gilligan",
@@ -1516,6 +1524,14 @@
 "type": "movie",
 "year": 2024
 },
+"death-note-el-nuevo-mundo-pv": {
+"createdAt": 1796297070173,
+"origTitle": "Death Note: Light Up the New World",
+"source": "Prime Video",
+"title": "Death Note: El nuevo mundo",
+"type": "movie",
+"year": 2016
+},
 "death-note-nf": {
 "createdAt": 1763750144000,
 "img": "ext",
@@ -2163,6 +2179,12 @@
 "type": "movie",
 "year": 2026
 },
+"el-francotirador-de-dombas-pv": {
+"createdAt": 1796297070173,
+"source": "Prime Video",
+"title": "El francotirador de Dombás",
+"type": "movie"
+},
 "el-grinch-px": {
 "createdAt": 1763760093000,
 "img": "bc1806f6bdeba06ff2f2861eb36ab8cc",
@@ -2307,6 +2329,14 @@
 "title": "El niño con el pijama de rayas",
 "type": "movie",
 "year": 2008
+},
+"el-orfanato-pv": {
+"createdAt": 1796297070173,
+"imdbId": "tt0464141",
+"source": "Prime Video",
+"title": "El orfanato",
+"type": "movie",
+"year": 2007
 },
 "el-origen-del-planeta-de-los-simios-px": {
 "createdAt": 1763760068000,
@@ -4653,6 +4683,15 @@
 "title": "La nueva pesadilla de Wes Craven",
 "type": "movie"
 },
+"la-purga-pv": {
+"createdAt": 1796297070173,
+"imdbId": "tt2184339",
+"origTitle": "The Purge",
+"source": "Prime Video",
+"title": "La purga: La noche de las bestias",
+"type": "movie",
+"year": 2013
+},
 "la-que-se-avecina-px": {
 "createdAt": 1763760240000,
 "epTotal": 204,
@@ -6735,6 +6774,13 @@
 "title": "Rumbo al infierno",
 "type": "series"
 },
+"safer-at-home-pv": {
+"createdAt": 1796297070173,
+"source": "Prime Video",
+"title": "Safer at Home",
+"type": "movie",
+"year": 2021
+},
 "saga-px": {
 "createdAt": 1763760249000,
 "img": "ext",
@@ -7071,6 +7117,14 @@
 "title": "Shang-Chi y la leyenda de los Diez Anillos",
 "type": "movie",
 "year": 2021
+},
+"sharknado-pv": {
+"createdAt": 1796297070173,
+"imdbId": "tt2724064",
+"source": "Prime Video",
+"title": "Sharknado",
+"type": "movie",
+"year": 2013
 },
 "shin-chan-serie-tt": {
 "createdAt": 1763900061000,
@@ -7541,6 +7595,14 @@
 "title": "Strangers: Capítulo 1",
 "type": "movie",
 "year": 2024
+},
+"strangers-capitulo-2-pv": {
+"createdAt": 1796297070173,
+"origTitle": "The Strangers: Chapter 2",
+"source": "Prime Video",
+"title": "Strangers: Capítulo 2",
+"type": "movie",
+"year": 2025
 },
 "stray-ps": {
 "createdAt": 1764000032000,

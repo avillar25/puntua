@@ -112,6 +112,8 @@ def main():
                 url = imdb_by_id(tt)
             if not url:
                 url = imdb_by_title(t.get('title', ''), year, ty)
+            if not url and t.get('origTitle'):
+                url = imdb_by_title(t['origTitle'], year, ty)
             if not url and ty == 'series':
                 url = tvmaze(t.get('title', ''))
             time.sleep(0.3)

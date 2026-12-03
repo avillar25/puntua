@@ -4151,5 +4151,170 @@
 }
 ],
 "label": "PlayStation (PSNProfiles): 24 juegos antiguos de PS4/PS3"
+},
+{
+"id": "prime-video-2020-2026",
+"createdAt": 1796297070173,
+"label": "Prime Video",
+"items": [
+{
+"id": "train-to-busan-tt",
+"dates": [
+"2020-10-04"
+],
+"status": "visto"
+},
+{
+"id": "1917-tt",
+"dates": [
+"2020-09-19"
+],
+"status": "visto"
+},
+{
+"id": "la-habitacion-de-fermat-tt",
+"dates": [
+"2020-10-11"
+],
+"status": "visto"
+},
+{
+"id": "shrek-tt",
+"dates": [
+"2023-01-09"
+],
+"status": "visto"
+},
+{
+"id": "rampage-tt",
+"dates": [
+"2022-12-04"
+],
+"status": "visto"
+},
+{
+"id": "terrifier-tt",
+"dates": [
+"2022-10-29"
+],
+"status": "visto"
+},
+{
+"id": "elysium-px",
+"dates": [
+"2021-10-30"
+],
+"status": "visto"
+},
+{
+"id": "un-lugar-tranquilo-px",
+"dates": [
+"2020-10-16"
+],
+"status": "visto"
+},
+{
+"id": "dragon-ball-super-broly-px",
+"dates": [
+"2023-06-17"
+],
+"status": "visto"
+},
+{
+"id": "monstruoso-nf",
+"dates": [
+"2020-11-14"
+],
+"status": "visto"
+},
+{
+"id": "sharknado-pv",
+"dates": [
+"2020-11-01"
+],
+"status": "visto"
+},
+{
+"id": "el-orfanato-pv",
+"dates": [
+"2020-10-11"
+],
+"status": "visto"
+},
+{
+"id": "strangers-capitulo-2-pv",
+"dates": [
+"2026-05-12"
+],
+"status": "visto"
+},
+{
+"id": "el-francotirador-de-dombas-pv",
+"dates": [
+"2024-09-22"
+],
+"status": "visto"
+},
+{
+"id": "la-purga-pv",
+"dates": [
+"2023-08-14"
+],
+"status": "visto"
+},
+{
+"id": "death-note-el-nuevo-mundo-pv",
+"dates": [
+"2022-11-26"
+],
+"status": "visto"
+},
+{
+"id": "boss-level-pv",
+"dates": [
+"2022-04-16"
+],
+"status": "visto"
+},
+{
+"id": "safer-at-home-pv",
+"dates": [
+"2021-12-29"
+],
+"status": "visto"
+},
+{
+"id": "la-que-se-avecina-px",
+"prog": {
+"s": 6,
+"e": 8,
+"d": "2023-07-14"
+}
+},
+{
+"id": "mentes-criminales-px",
+"prog": {
+"s": 9,
+"e": 20,
+"d": "2022-02-07"
+}
+},
+{
+"id": "aida-serie-tt",
+"prog": {
+"s": 3,
+"e": 1,
+"d": "2022-02-25"
+}
+},
+{
+"id": "fc-barcelona-a-new-era-serie-tt",
+"prog": {
+"s": 1,
+"e": 5,
+"d": "2023-01-04"
+}
+}
+]
 }
 ]
