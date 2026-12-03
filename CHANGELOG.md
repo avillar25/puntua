@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.6
+- Calendario más limpio: cada día lleva puntos de color (verde capítulos, rosa estrenos de tus pendientes). Toca un día para ver debajo qué sale; por defecto se ve hoy.
+
 ## v1.7.5
 - Calendario: dentro de cada día, en pequeño, el nombre de la serie y el capítulo (en verde) o el estreno (en morado), sin ocupar todo el recuadro.
 

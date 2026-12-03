@@ -377,15 +377,14 @@ nav.views .nic{display:none;position:relative}
 .becau{color:var(--accent,#f5c518)}
 .calhead{display:flex;align-items:center;gap:10px;margin:6px 0}.calhead h2{margin:0;flex:0 0 auto;min-width:9em;text-align:center}
 .callegend{display:flex;gap:14px;font-size:12px;opacity:.8;margin-bottom:8px}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.lg.ep{background:#1f7a4d}.lg.rel{background:#b5309a}
+.lg{border-radius:50%}.lg.ep{background:#1D9E75}.lg.rel{background:#D4537E}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:16px}.cdow{text-align:center;font-size:12px;opacity:.6;font-weight:700}
-.cday{min-height:70px;border-radius:8px;border:1px solid var(--line,#333);background:var(--panel,#1b1a19);color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;font:inherit;text-align:left;min-width:0}
-.cday b{font-size:12px;opacity:.85}.cday.past{opacity:.5}.cday.ep,.cday.rel,.cday.both{border-color:#2f8f5f}.cday.rel{border-color:#b5309a}
-.cday.today{outline:2px solid var(--accent,#f5c518);outline-offset:1px}.cday.sel{box-shadow:0 0 0 2px #fff inset}
-.cpill{display:flex;flex-direction:column;border-radius:4px;padding:1px 3px;color:#fff;font-size:9px;line-height:1.2;min-width:0}
-.cpill.ep{background:#1f7a4d}.cpill.rel{background:#b5309a}
-.cpn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.cpc{font-weight:700}
-.cmore{font-size:9px;opacity:.8}
+.cday{aspect-ratio:1;border-radius:8px;border:1px solid var(--line,#333);background:var(--panel,#1b1a19);color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px;font:inherit;min-width:0}
+.cday b{font-size:14px;font-weight:600}.cday.past{opacity:.5}
+.cday.today{outline:2px solid var(--accent,#f5c518);outline-offset:1px}.cday.sel{background:#fff;color:#111}.cday.sel.today{outline-color:var(--accent,#f5c518)}
+.cdots{display:flex;gap:3px;min-height:7px;align-items:center}
+.cdot{width:7px;height:7px;border-radius:50%;display:block}.cdot.ep{background:#1D9E75}.cdot.rel{background:#D4537E}
+.cplus{font-style:normal;font-size:10px;line-height:7px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1302,12 +1301,12 @@ function viewCal(){
   for(let d=1;d<=nDays;d++){
     const k=key(d), L=byDay[k]||[], ep=L.some(e=>e.ep), rel=L.some(e=>!e.ep);
     const cls=['cday',ep&&rel?'both':ep?'ep':rel?'rel':'',k===T?'today':'',k===S.calD?'sel':'',k<T?'past':''].filter(Boolean).join(' ');
-    const pills=L.slice(0,2).map(e=>`<span class="cpill ${e.ep?'ep':'rel'}"><span class="cpn">${esc(e.t.title)}</span><span class="cpc">${esc(e.ep?e.what:'Estreno')}</span></span>`).join('')+(L.length>2?`<span class="cmore">+${L.length-2}</span>`:'');
-    h+=`<button class="${cls}" ${L.length===1?`data-open="${esc(L[0].t.id)}"`:L.length?`data-cald="${k}"`:''} title="${esc(L.map(e=>e.t.title+' · '+e.what).join('\n'))}"><b>${d}</b>${pills}</button>`;
+    const dots=L.slice(0,4).map(e=>`<i class="cdot ${e.ep?'ep':'rel'}"></i>`).join('')+(L.length>4?'<i class="cplus">+</i>':'');
+    h+=`<button class="${cls}" data-cald="${k}" aria-label="${esc(relDay(k)+(L.length?': '+L.map(e=>e.t.title+' '+e.what).join(', '):''))}"><b>${d}</b><span class="cdots">${dots}</span></button>`;
   }
   h+='</div>';
   const item=e=>`<button class="alert ${e.ep?'soon':'rel'}" data-open="${esc(e.t.id)}"><span class="mini">${poster(e.t,{noBadge:true})}</span><span class="al-b"><span class="al-t">${esc(e.t.title)}</span><span class="al-s">${e.ep?`<span class="nu-code sm">${esc(e.what)}</span>`:`<b class="newtag">${esc(e.what)}</b> ${esc(TYPES[e.t.type].label)}`}</span></span></button>`;
-  const sel=S.calD&&S.calD.startsWith(cm)?S.calD:null;
+  const sel=S.calD&&S.calD.startsWith(cm)?S.calD:(cm===T.slice(0,7)?T:null);
   if(sel){ const L=byDay[sel]||[]; h+=`<h3 class="sth">${esc(relDay(sel))}</h3>`+(L.length?`<div class="calday">${L.map(item).join('')}</div>`:'<div class="note">Nada este día.</div>') }
   else {
     if(!Object.keys(byDay).some(k=>k.startsWith(cm))&&!monthOnly.length) h+=`<div class="empty"><b>Nada a la vista este mes</b>Aquí salen los capítulos nuevos de las series que sigues y los estrenos de las pelis y juegos que tienes en pendientes.</div>`;
@@ -1798,7 +1797,7 @@ document.addEventListener('click',e=>{
   if(d.merge){mergeGroup(+d.merge);return}
   if(d.dupskip){S.dupSkip=[...(S.dupSkip||[]),d.dupskip];LS.set('dupSkip',S.dupSkip);render();return}
   if(d.calm){S.calM=d.calm;S.calD=null;render();return}
-  if(d.cald){S.calD=S.calD===d.cald?null:d.cald;render();return}
+  if(d.cald){S.calD=d.cald;render();return}
   if(d.wyear){S.wrapYear=d.wyear;render();return}
   if(d.tagrm){const [id,n]=d.tagrm.split('|'); setTags(id,tagsOf(id).filter(x=>x!==n)); return}
   if(d.tagadd){const [id,n]=d.tagadd.split('|'); setTags(id,[...tagsOf(id),n]); toast('Añadido a «'+n+'»'); return}
