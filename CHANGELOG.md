@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.7.7
+- Importaciones que marcan una serie como vista hasta el último capítulo publicado, cada capítulo en su fecha de estreno (TVmaze).
+- Tu año: «capítulos vistos» en vez de «capítulos valorados».
+
 ## v1.7.6
 - Calendario más limpio: cada día lleva puntos de color (verde capítulos, rosa estrenos de tus pendientes). Toca un día para ver debajo qué sale; por defecto se ve hoy.
 

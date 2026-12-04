@@ -772,10 +772,26 @@ function episodesHTML(t){
 
 /* Importaciones de historial (Netflix, Plex…) preparadas por Claude */
 function pendingImports(){return S.imports.filter(i=>!S.lists.imported.includes(i.id))}
+// Importación «hasta el último capítulo publicado»: cada capítulo visto en su fecha de emisión (TVmaze)
+async function airedEpisodes(t){
+  const imdb=t.imdb||t.imdbId; let sh=null;
+  try{ if(imdb){ const r=await fetch('https://api.tvmaze.com/lookup/shows?imdb='+encodeURIComponent(imdb)); if(r.ok) sh=await r.json() } }catch(e){}
+  try{ if(!sh){ const r=await fetch('https://api.tvmaze.com/singlesearch/shows?q='+encodeURIComponent(t.title)); if(r.ok) sh=await r.json() } }catch(e){}
+  if(!sh) return [];
+  const r=await fetch('https://api.tvmaze.com/shows/'+sh.id+'/episodes'); if(!r.ok) return [];
+  return (await r.json()).filter(e=>e.season&&e.number&&e.airdate&&e.airdate<=today()).map(e=>({s:e.season,e:e.number,d:e.airdate}));
+}
 async function applyImport(imp){
+  // Fichas que no tienen id fijo (añadidas por ti): se buscan por título
+  for(const it of (imp.items||[])) if(it&&!S.titles[it.id]&&it.title){ const f=allTitles().find(t=>fold(t.title)===fold(it.title)&&(!it.type||t.type===it.type)); if(f) it.id=f.id }
+  const aired={}; for(const it of (imp.items||[])) if(it&&it.aired&&S.titles[it.id]) aired[it.id]=await airedEpisodes(S.titles[it.id]).catch(()=>[]);
   const L=normLists(S.lists); let n=0;
+  for(const [id,list] of Object.entries(aired)){ if(!list.length) continue;
+    const m={...(L.eps[id]||{})}; list.forEach(x=>{const c=epCode(x.s,x.e); if(!m[c]) m[c]={d:x.d,t:Date.now()}}); L.eps[id]=m;
+    const last=list.reduce((a,b)=>(b.s>a.s||(b.s===a.s&&b.e>a.e))?b:a); L.prog[id]={s:last.s,e:last.e,d:last.d};
+    const it=imp.items.find(x=>x.id===id); L.status[id]=it.status||'visto'; if(L.status[id]==='visto'){ const v=new Set(L.views[id]||[]); v.add(last.d); L.views[id]=[...v] } n++ }
   for(const it of (imp.items||[])){
-    if(!it || !it.id || !S.titles[it.id]) continue;
+    if(!it || !it.id || !S.titles[it.id] || it.aired) continue;
     const ds=(Array.isArray(it.dates)?it.dates:[it.date]).filter(d=>ISO.test(d||''));
     if(!ds.length){ if(it.status&&it.status!=='none'&&!L.status[it.id]){L.status[it.id]=it.status;n++} continue }
     const have=new Set(L.views[it.id]||[]);
@@ -785,7 +801,7 @@ async function applyImport(imp){
     n++;
   }
   for(const it of (imp.items||[])){
-    const p=it&&it.prog; if(!p||!S.titles[it.id]||!(p.s>=0)||!(p.e>=0)) continue;
+    const p=it&&it.prog; if(!p||it.aired||!S.titles[it.id]||!(p.s>=0)||!(p.e>=0)) continue;
     const cur=L.prog[it.id];
     if(!cur || (p.d||'')>(cur.d||'')) { L.prog[it.id]={s:+p.s,e:+p.e,d:p.d||''}; if(!L.status[it.id]||L.status[it.id]==='pendiente') L.status[it.id]='viendo' }
   }
@@ -892,7 +908,7 @@ function render(){
   if(S.stale) html+='<div class="note">No se puede conectar con los datos ahora mismo; lo que ves puede no estar al día.</div>';
   if(S.mode==='local') html+='<div class="note">Modo local: los cambios se guardan solo en este navegador.</div>';
   pendingImports().forEach(i=>{
-    const n=(i.items||[]).filter(it=>S.titles[it.id]).length;
+    const n=(i.items||[]).filter(it=>S.titles[it.id]||(it.title&&allTitles().some(t=>fold(t.title)===fold(it.title)))).length;
     html+=`<div class="importbar"><div><b>Historial listo para importar</b><span>${esc(i.label||'Importación')} · ${n} títulos con fecha</span></div><button class="btn primary" data-import="${esc(i.id)}">Importar a mi lista</button></div>`;
   });
   if(S.view==='home'){ if(S.type==='all'||S.type==='series'){ html+=alertsHTML(); html+=nextUpHTML(3);} html+=viewHome(); }
@@ -1363,7 +1379,7 @@ function viewWrap(){
   const first=[...V].sort((a,b)=>a.d.localeCompare(b.d))[0], last=[...V].sort((a,b)=>b.d.localeCompare(a.d))[0];
   const card=(big,lbl,cls='')=>`<div class="wcard ${cls}"><b>${big}</b><span>${lbl}</span></div>`;
   let h=head+`<div class="wrap"><div class="whero"><small>Tu año en Puntúa</small><h1>${Y}</h1><p>${tot?`≈ <b>${tot} horas</b> entre pelis, series y juegos${tot>=24?` · eso son ${fr(Math.round(tot/24*10)/10)} días seguidos`:''}`:''}</p></div>
-    <div class="wgrid">${card(by('movie').length,'películas')}${card(E.length,'capítulos valorados')}${card(by('series').length,'series terminadas')}${card(by('game').length,'juegos completados')}
+    <div class="wgrid">${card(by('movie').length,'películas')}${card(E.length,'capítulos vistos')}${card(by('series').length,'series terminadas')}${card(by('game').length,'juegos completados')}
     ${card(Math.round(mH),'horas de pelis')}${card(Math.round(sH),'horas de series')}${gH?card(Math.round(gH),'horas de juegos'):''}${card(avg!=null?fmt(avg):'—','tu nota media'+(R.length?` (${R.length})`:''))}</div>`;
   if(topR.length) h+=`<h3 class="sth">Lo mejor de tu ${Y}</h3><div class="rank">${topR.map((x,i)=>rowItem(x.t,i+1,`tu nota: <b class="star">${fr(x.r)}</b>`)).join('')}</div>`;
   if(topS.length) h+=`<h3 class="sth">Las series que más te engancharon</h3><div class="rank">${topS.map((x,i)=>rowItem(x.t,i+1,`${x.n} capítulos`)).join('')}</div>`;

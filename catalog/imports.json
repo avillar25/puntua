@@ -4316,5 +4316,19 @@
 }
 }
 ]
+},
+{
+"id": "dragon-ball-super-beerus-emitidos",
+"createdAt": 1796380973014,
+"label": "Dragon Ball Super: Beerus · todos los capítulos publicados, vistos en su fecha de estreno",
+"items": [
+{
+"id": "dbs-beerus",
+"title": "Dragon Ball Super: Beerus",
+"type": "series",
+"aired": true,
+"status": "visto"
+}
+]
 }
 ]
