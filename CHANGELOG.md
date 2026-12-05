@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.7.8
+- Puntuar un capítulo ya visto no cambia su fecha de visionado (antes ponía la de hoy).
+- Arreglo para Dragon Ball Super: Beerus: cada capítulo vuelve a tener como fecha la de su estreno.
+
 ## v1.7.7
 - Importaciones que marcan una serie como vista hasta el último capítulo publicado, cada capítulo en su fecha de estreno (TVmaze).
 - Tu año: «capítulos vistos» en vez de «capítulos valorados».

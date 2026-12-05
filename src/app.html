@@ -693,9 +693,10 @@ function epsOf(id){return (S.lists.eps||{})[id]||{}}
 function epAvg(id){const v=Object.values(epsOf(id)).map(x=>x&&x.r).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function watchEp(id,s,e,r){
   const L=normLists(S.lists), code=epCode(s,e);
-  if(r){ L.eps[id]={...(L.eps[id]||{}),[code]:{r,d:today(),t:Date.now()}} }
+  const old=(L.eps[id]||{})[code], seenD=(old&&old.d)||today();
+  if(r){ L.eps[id]={...(L.eps[id]||{}),[code]:{...(old||{}),r,d:seenD,t:Date.now()}} }
   const cur=L.prog[id];
-  if(!cur || s>cur.s || (s===cur.s && e>=cur.e)) L.prog[id]={s,e,d:today()};
+  if(!cur || s>cur.s || (s===cur.s && e>cur.e)) L.prog[id]={s,e,d:seenD};
   if(!L.status[id]||L.status[id]==='pendiente') L.status[id]='viendo';   // si ya estaba vista o abandonada, se respeta
   return saveLists(L).then(syncSharedEps);
 }
@@ -787,7 +788,7 @@ async function applyImport(imp){
   const aired={}; for(const it of (imp.items||[])) if(it&&it.aired&&S.titles[it.id]) aired[it.id]=await airedEpisodes(S.titles[it.id]).catch(()=>[]);
   const L=normLists(S.lists); let n=0;
   for(const [id,list] of Object.entries(aired)){ if(!list.length) continue;
-    const m={...(L.eps[id]||{})}; list.forEach(x=>{const c=epCode(x.s,x.e); if(!m[c]) m[c]={d:x.d,t:Date.now()}}); L.eps[id]=m;
+    const m={...(L.eps[id]||{})}; const it0=imp.items.find(x=>x.id===id)||{}; list.forEach(x=>{const c=epCode(x.s,x.e); if(!m[c]) m[c]={d:x.d,t:Date.now()}; else if(it0.fixDates) m[c]={...m[c],d:x.d}}); L.eps[id]=m;
     const last=list.reduce((a,b)=>(b.s>a.s||(b.s===a.s&&b.e>a.e))?b:a); L.prog[id]={s:last.s,e:last.e,d:last.d};
     const it=imp.items.find(x=>x.id===id); L.status[id]=it.status||'visto'; if(L.status[id]==='visto'){ const v=new Set(L.views[id]||[]); v.add(last.d); L.views[id]=[...v] } n++ }
   for(const it of (imp.items||[])){

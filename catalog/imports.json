@@ -4330,5 +4330,20 @@
 "status": "visto"
 }
 ]
+},
+{
+"id": "dragon-ball-super-beerus-fechas",
+"createdAt": 1796465186701,
+"label": "Dragon Ball Super: Beerus · poner como fecha de cada capítulo la de su estreno (no la de la nota)",
+"items": [
+{
+"id": "dbs-beerus",
+"title": "Dragon Ball Super: Beerus",
+"type": "series",
+"aired": true,
+"fixDates": true,
+"status": "visto"
+}
+]
 }
 ]
